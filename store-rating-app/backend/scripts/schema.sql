@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  email VARCHAR(120) UNIQUE NOT NULL,
+  address VARCHAR(400) NOT NULL,
+  password_hash TEXT NOT NULL,
+  role VARCHAR(10) NOT NULL CHECK (role IN ('ADMIN','USER','OWNER')),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS stores (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  email VARCHAR(120) UNIQUE NOT NULL,
+  address VARCHAR(400) NOT NULL,
+  owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS ratings (
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  store_id INTEGER REFERENCES stores(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  PRIMARY KEY(user_id, store_id)
+);
+CREATE INDEX IF NOT EXISTS idx_ratings_store ON ratings(store_id);
+CREATE INDEX IF NOT EXISTS idx_ratings_user ON ratings(user_id);
